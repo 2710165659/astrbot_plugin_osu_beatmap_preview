@@ -52,12 +52,14 @@ def parse_custom_request(raw_tail: str) -> PreviewRequest:
     return PreviewRequest(fmt=fmt, full_video=fmt == "mp4", cli_args=args)
 
 
-def parse_request(command: str, raw_tail: str) -> PreviewRequest:
+def parse_request(
+    command: str, raw_tail: str, *, allow_missing_bid: bool = False,
+) -> PreviewRequest:
     command = command.lower()
     fmt = COMMAND_TO_FMT[command]
     profile = command if command in {"vgc", "vgcl"} else "default"
     tail = raw_tail.strip()
-    if not tail:
+    if not tail and not allow_missing_bid:
         return PreviewRequest(fmt=fmt, config_profile=profile)
 
     convert = None
@@ -74,10 +76,14 @@ def parse_request(command: str, raw_tail: str) -> PreviewRequest:
             tail = parts[1] if len(parts) > 1 else ""
 
     bid_match = re.match(r"[^+\s]+", tail)
-    if not bid_match:
+    if allow_missing_bid and (not bid_match or not bid_match[0].isdigit()):
+        bid = None
+        suffix = re.sub(r"\s+", "", tail).lower()
+    elif not bid_match:
         raise ValueError("命令格式不正确，请使用 /v 查看说明")
-    bid = bid_match[0]
-    suffix = re.sub(r"\s+", "", tail[bid_match.end():]).lower()
+    else:
+        bid = bid_match[0]
+        suffix = re.sub(r"\s+", "", tail[bid_match.end():]).lower()
     flags = {flag: flag in suffix for flag in ("--no-cache", "--full", "--bg")}
     for flag in flags:
         suffix = suffix.replace(flag, "")

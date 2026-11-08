@@ -4,7 +4,7 @@ AstrBot 的 osu! 谱面预览插件，默认使用兼容的 Rust CLI 核心 [osu
 
 - 支持 Mod 组合、转谱（`:t` / `:c` / `:m`）、时间点与区间渲染、Taiko 自定义间距。
 - MP4 支持背景视频、故事板与打击音，可渲染完整谱面或指定片段。
-- 零 Python 依赖，核心是单个二进制文件，Windows / Linux / macOS 均可运行。
+- 支持引用完整 Yumu 成绩图自动提取 bid；图片识别使用 CPU OCR，渲染核心是单个二进制文件，Windows / Linux / macOS 均可运行。
 
 ## 功能如图
 
@@ -22,6 +22,16 @@ GIF单屏:  /vgc 123456·/vgcl 123456 t=-2+10
 ```
 
 ## 核心配置
+
+### 引用图片预览
+
+引用一张完整的 Yumu 成绩图后发送 `/v`、`/vp`、`/vg`、`/vgc`、`/vgcl`、`/vv` 或 `/预览`，即可识别 bid 并生成预览。也支持参数，例如 `/vg +dt t=10+30`、`/vv --full --bg`、`/vp:3 +4k`。显式填写 bid 时优先使用输入的 bid；只提取截图中的 bid，不继承截图中的 Mod。`/v-custom` 仍直接透传 CLI 参数。
+
+识别逻辑复用 mania_map_analyser 插件：只支持完整 Yumu 成绩卡的固定 bid 区域，两种预处理结果须一致并达到置信度阈值；不支持任意图片或裁剪后的成绩图。可在插件配置中关闭识别、调整超时和置信度或开启调试日志。
+
+首次安装或更新时需安装 `requirements.txt` 中的 OCR 依赖；手动部署可在 AstrBot 的 Python 环境运行 `pip install -r requirements.txt`，然后重载插件。
+
+### 渲染配置
 
 参考：[这里](https://github.com/2710165659/osu-beatmap-preview/tree/main/crates/osu-beatmap-preview-cli#%E9%85%8D%E7%BD%AE)
 

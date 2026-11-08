@@ -5,6 +5,7 @@ import base64
 import os
 import re
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import astrbot.api.message_components as Comp
@@ -20,6 +21,8 @@ from .service.service_beatmap_preview import (
     BeatmapPreviewService,
 )
 from .service.preview_request import CUSTOM_REQUEST_RE, parse_custom_request, parse_request
+from .service.errors import ManiaMapAnalyserError
+from .service.image_bid_recognizer import ImageBidRecognizer, FAILURE_TEXT
 
 V_REQUEST_RE = re.compile(
     r"^\s*/(?P<command>预览|vgcl|vgc|vv|vp|vg|v)(?P<tail>.*)\s*$",
@@ -59,6 +62,12 @@ class BeatmapPreviewPlugin(Star):
         self._video_queue_lock = asyncio.Lock()
         self._video_queue_size = 0
         self._core_download_task: asyncio.Task | None = None
+        self.image_recognition_enabled = config.get("image_recognition_enabled", True)
+        self.ocr_timeout_seconds = max(1, int(config.get("ocr_timeout_seconds", 20)))
+        self.image_recognizer = ImageBidRecognizer(
+            config.get("ocr_confidence_threshold", 0.9), config.get("ocr_debug", False)
+        )
+        self._ocr_task = None
 
     async def initialize(self) -> None:
         """AstrBot calls this after installation, load and reload; don't block it."""
@@ -123,10 +132,22 @@ class BeatmapPreviewPlugin(Star):
                 request = parse_request(
                     command=matched.group("command"),
                     raw_tail=matched.group("tail"),
+                    allow_missing_bid=any(
+                        isinstance(part, Comp.Reply) for part in event.message_obj.message
+                    ),
                 )
         except ValueError as exc:
             yield self._reply_text(event, str(exc) + ("\n核心正在下载" if core_missing else ""))
             return
+
+        if request.bid is None and request.cli_args is None:
+            try:
+                bid = await self._bid_from_reply(event)
+            except ManiaMapAnalyserError as exc:
+                yield self._reply_text(event, str(exc))
+                return
+            if bid is not None:
+                request = replace(request, bid=bid)
 
         if request.bid is None and request.cli_args is None:
             yield event.chain_result([
@@ -249,6 +270,47 @@ class BeatmapPreviewPlugin(Star):
             elif queue_position is not None:
                 async with self._image_queue_lock:
                     self._image_queue_size -= 1
+
+    async def _bid_from_reply(self, event):
+        replies = [part for part in event.message_obj.message if isinstance(part, Comp.Reply)]
+        if not replies:
+            return None
+        if not self.image_recognition_enabled:
+            raise ManiaMapAnalyserError("图片识别未启用，请手动发送 /v <bid>。")
+        if self._ocr_task is not None and not self._ocr_task.done():
+            raise ManiaMapAnalyserError("图片识别任务正在进行，请稍后再试")
+        self._ocr_task = asyncio.create_task(self._recognize_reply(event, replies[0]))
+        # Shield keeps the task alive after timeout, so the busy guard remains valid.
+        self._ocr_task.add_done_callback(lambda task: task.exception() if not task.cancelled() else None)
+        try:
+            return await asyncio.wait_for(asyncio.shield(self._ocr_task), self.ocr_timeout_seconds)
+        except asyncio.TimeoutError as exc:
+            raise ManiaMapAnalyserError("图片识别超时，请手动发送 /v <bid>。") from exc
+        except ManiaMapAnalyserError:
+            raise
+        except Exception as exc:
+            logger.warning("Yumu reply extraction failed (%s)", type(exc).__name__)
+            raise ManiaMapAnalyserError(FAILURE_TEXT) from exc
+
+    async def _recognize_reply(self, event, reply):
+        chain = reply.chain or []
+        if not chain:
+            bot = getattr(event, "bot", None)
+            if bot is None or not hasattr(bot, "call_action"):
+                raise ManiaMapAnalyserError(FAILURE_TEXT)
+            data = await bot.call_action(action="get_msg", message_id=reply.id)
+            segments = data.get("message", [])
+            if not isinstance(segments, list):
+                raise ManiaMapAnalyserError(FAILURE_TEXT)
+            chain = [Comp.Image(file=part["data"].get("file"), url=part["data"].get("url", ""))
+                     for part in segments if part.get("type") == "image"]
+        images = [part for part in chain if isinstance(part, Comp.Image)]
+        if not images:
+            return None
+        if len(images) != 1:
+            raise ManiaMapAnalyserError("请只引用一张 Yumu 成绩图")
+        path = await images[0].convert_to_file_path()
+        return await asyncio.to_thread(self.image_recognizer.recognize, path)
 
     @staticmethod
     def _reply_text(event: AstrMessageEvent, text: str):
