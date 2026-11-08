@@ -290,212 +290,6 @@
       margin: 0 10px;
     }
 
-    /* ===== Mod 支持：按模式卡片 ===== */
-    .modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .mode-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    .mode-card .head {
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: linear-gradient(135deg, rgba(255, 102, 170, .14), rgba(102, 204, 255, .10));
-      border-bottom: 1px solid var(--line);
-    }
-
-    .mode-card .head .icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, var(--pink), #b8377a);
-      box-shadow: 0 6px 14px rgba(255, 102, 170, .30);
-    }
-
-    .mode-card.taiko .head .icon {
-      background: linear-gradient(135deg, #ff9a3c, #c95b00);
-      box-shadow: 0 6px 14px rgba(255, 154, 60, .30);
-    }
-
-    .mode-card.catch .head .icon {
-      background: linear-gradient(135deg, #7fffb2, #1f9c5b);
-      box-shadow: 0 6px 14px rgba(127, 255, 178, .28);
-    }
-
-    .mode-card.mania .head .icon {
-      background: linear-gradient(135deg, #b58bff, #5e2bb5);
-      box-shadow: 0 6px 14px rgba(181, 139, 255, .30);
-    }
-
-    .mode-card .head .icon img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-      filter: brightness(0) invert(1);
-      display: block;
-    }
-
-    .mode-card.std .head .icon {
-      background: linear-gradient(135deg, var(--pink), #b8377a);
-    }
-
-    .mode-card .head .title {
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .mode-card .body {
-      padding: 16px 22px;
-    }
-
-    .fmt-row {
-      margin-bottom: 14px;
-    }
-
-    .fmt-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .fmt-row .fmt-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--dim);
-      margin-bottom: 10px;
-    }
-
-    .fmt-row .fmt-label .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .fmt-row.gif .dot {
-      background: var(--pink);
-      box-shadow: 0 0 8px var(--pink);
-    }
-
-    .fmt-row.png .dot {
-      background: var(--blue);
-      box-shadow: 0 0 8px var(--blue);
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .chip {
-      font-family: "Cascadia Code", "Consolas", monospace;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 6px 13px;
-      border-radius: 9px;
-      background: var(--card2);
-      border: 1px solid var(--line);
-      color: var(--text);
-    }
-
-    .chip.accent {
-      border-color: var(--pink);
-      color: var(--pink2);
-      background: rgba(255, 102, 170, .10);
-    }
-
-    .chip.blue {
-      border-color: var(--blue);
-      color: var(--blue2);
-      background: rgba(102, 204, 255, .10);
-    }
-
-    .mode-empty {
-      font-size: 14px;
-      color: var(--dim);
-      font-style: italic;
-    }
-
-    .mode-foot {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--dim);
-      border-top: 1px dashed var(--line);
-      padding-top: 10px;
-    }
-
-    /* ===== Mod 规则 ===== */
-    .rules {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .rule {
-      display: grid;
-      grid-template-columns: 190px 1fr;
-      gap: 20px;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 22px;
-    }
-
-    .rule .pair {
-      font-family: "Cascadia Code", "Consolas", monospace;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--pink2);
-    }
-
-    .rule .pair .vs {
-      color: var(--dim);
-      margin: 0 6px;
-      font-weight: 400;
-    }
-
-    .rule .txt {
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .rule .txt code {
-      background: #0a0d1c;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 13px;
-      color: var(--blue2);
-    }
-
-    .rule .txt b {
-      color: var(--yellow);
-    }
-
-    .conflict-note {
-      margin-top: 14px;
-      font-size: 16px;
-      color: var(--red);
-      background: rgba(255, 122, 122, .10);
-      border: 1px solid rgba(255, 122, 122, .4);
-      border-radius: 12px;
-      padding: 12px 20px;
-    }
-
     /* ===== 输出 ===== */
     .out-grid {
       display: grid;
@@ -543,43 +337,43 @@
 
   <div class="hero">
     <h1>osu! Beatmap Preview</h1>
-    <div class="sub">osu! 谱面预览工具 · 支持 Standard / Taiko / Catch / Mania 四模式 GIF、PNG 与带音频 MP4 渲染 · 支持 Mod</div>
+    <div class="sub">Standard / Taiko / Catch / Mania 四模式 · 谱面与回放预览 · PNG、GIF 与带音频 MP4</div>
     <div class="badges">
-      <span class="badge">单可执行文件 · 无运行时依赖</span>
+      <span class="badge">谱面 ID · 成绩 ID · 玩家查询</span>
       <span class="badge">Windows / Linux / macOS</span>
-      <span class="badge">高性能</span>
+      <span class="badge">图片识别 · 文件引用</span>
     </div>
   </div>
 
   <!-- 1. 用法 -->
   <h2 class="section"><span class="num">1</span> 用法 <span class="bar"></span></h2>
-  <div class="usage-cmd"><span class="k">/v[:模式]</span> <span class="ph">&lt;BID&gt;</span><span class="opt">[+mod] [gap=&lt;BPM&gt;] [t=&lt;时间点&gt;] [--full] [--bg] [--no-cache]</span>
+  <div class="usage-cmd"><span class="k">/v[:模式]</span> <span class="ph">&lt;BID&gt;</span> <span class="opt">[+mod] [t=&lt;时间点&gt;] [gap=&lt;BPM&gt;] [--full] [--bg] [--no-cache]</span>
   </div>
+  <div class="usage-cmd"><span class="k">/v[:模式]</span> <span class="ph">score=&lt;成绩ID&gt;</span> 或 <span class="ph">user="玩家名"</span> <span class="opt">[BID] [--recent] [--include-fails]</span></div>
+  <div class="usage-note">也可引用一张完整 Yumu 成绩图或一个 .osu / .osz / .osr 文件后发送命令。以下来源语法通用于 /v、/vp、/vg、/vgc、/vgcl、/vv 和 /预览。</div>
 
   <!-- 2. 参数 -->
   <h2 class="section"><span class="num">2</span> 参数 <span class="bar"></span></h2>
   <div class="params">
     <div class="param">
-      <div class="name">&lt;BID&gt;<span class="req">必填</span></div>
-      <div class="desc">Beatmap ID，纯数字，命令中唯一必填项。</div>
+      <div class="name">&lt;BID&gt;</div>
+      <div class="desc">谱面 ID，纯数字。引用图片或文件、指定回放来源时可省略；裸数字始终作为 bid，不按长度猜测成绩 ID。</div>
     </div>
     <div class="param">
       <div class="name">:模式</div>
-      <div class="desc">转谱目标模式，可选 <code>:1</code>/<code>:t</code>（taiko）、<code>:2</code>/<code>:c</code>（catch）、<code>:3</code>/<code>:m</code>（mania），仅 Standard 谱面可用。</div>
+      <div class="desc"><code>:1</code>/<code>:t</code> 为 Taiko，<code>:2</code>/<code>:c</code> 为 Catch，<code>:3</code>/<code>:m</code> 为 Mania。普通谱面表示转谱目标；回放请求表示玩家查询模式，也可使用 <code>mode=mania</code> 等写法。</div>
     </div>
     <div class="param">
       <div class="name">+mod</div>
-      <div class="desc">Mod 组合，用 <code>+</code> 连接，如 <code>+hd+hr</code>；倍速类可带数值如 <code>+dt1.25</code>；DA 类如
-        <code>+daar5cs7</code>。</div>
+      <div class="desc">绝大部分 Mod 都支持。用 <code>+</code> 组合，如 <code>+hd+hr</code>；倍速可写 <code>+dt1.25</code>。回放使用自身的 Mod，参数是否有效由核心判断。</div>
     </div>
     <div class="param">
       <div class="name">命令前缀</div>
-      <div class="desc">命令前缀：<code>/v</code> 自动决定输出格式（standard→GIF，其他→PNG）；<code>/vp</code> 强制 PNG；<code>/vg</code> 强制 GIF；<code>/vgc</code> 生成无标签单屏 GIF；<code>/vgcl</code> 生成带标签单屏 GIF；<code>/vv</code> 生成带原始音频的 MP4 视频。</div>
+      <div class="desc"><code>/v</code> 或 <code>/预览</code> 自动决定格式（Standard→GIF，其他→PNG）；<code>/vp</code> 为 PNG；<code>/vg</code> 为 GIF；<code>/vgc</code> 为无标签单屏 GIF；<code>/vgcl</code> 为带标签单屏 GIF；<code>/vv</code> 为带音频 MP4。谱面与回放共用这些命令。</div>
     </div>
     <div class="param">
       <div class="name">t=&lt;时间点&gt;</div>
-      <div class="desc">时间单位为秒。普通 GIF 最多支持四个时间点；MP4、<code>/vgc</code> 和 <code>/vgcl</code> 需要两个时间点指定连续片段；Taiko / Catch / Mania 的 PNG（原生谱面与 <code>:模式</code> 转谱均可）用
-        <code>t=起点+终点</code> 渲染该区间段。</div>
+      <div class="desc">单位为秒。普通 GIF 可写 <code>t=10+30+50</code>，最多四个起点；MP4 与单屏 GIF 可写 <code>t=起点+终点</code>。Taiko / Catch / Mania 的 PNG 区间请显式带 <code>:模式</code>，如 <code>/vp:3 123456 t=30+60</code>。<code>/vv</code> 默认从 <code>preview</code> 开始预览 30 秒。</div>
     </div>
     <div class="param">
       <div class="name">gap=&lt;BPM&gt;</div>
@@ -592,7 +386,7 @@
     <div class="params">
       <div class="param">
         <div class="name">--full</div>
-        <div class="desc">仅用于 <code>/vv</code>，关闭默认的 30 秒预览并渲染完整谱面；不能与视频 <code>t=</code> 同时使用。</div>
+        <div class="desc">用于 <code>/vv</code>，取消默认的 preview 起点与 30 秒限制，按核心默认范围生成视频。</div>
       </div>
       <div class="param">
         <div class="name">--bg</div>
@@ -600,13 +394,13 @@
       </div>
       <div class="param">
         <div class="name">--no-cache</div>
-        <div class="desc">跳过下载缓存与输出缓存，强制重新下载谱面并重新渲染，可与 <code>--full</code> 同时使用。</div>
+        <div class="desc">跳过核心下载缓存与输出缓存，强制重新生成，可与 <code>--full</code> 同时使用。</div>
       </div>
     </div>
   </div>
 
-  <!-- 3. 示例 -->
-  <h2 class="section"><span class="num">3</span> 示例 <span class="bar"></span></h2>
+  <!-- 3. 谱面示例 -->
+  <h2 class="section"><span class="num">3</span> 谱面示例 <span class="bar"></span></h2>
   <div class="examples">
     <div class="example"><span class="tag">基本</span>
       <div class="cmd"><span class="k">/v</span> <span class="v">123456</span><span class="sep">·</span><span
@@ -635,148 +429,59 @@
     </div>
   </div>
 
-  <!-- 4. Mod 支持 -->
-  <h2 class="section"><span class="num">4</span> Mod 支持 <span class="bar"></span></h2>
-
-  <div class="modes">
-    <!-- Standard -->
-    <div class="mode-card std">
-      <div class="head">
-        <div class="icon"><img
-            src="https://i.ppy.sh/de07d873e344ec4e411674f51f932b857f552027/68747470733a2f2f626c6f676765722e676f6f676c6575736572636f6e74656e742e636f6d2f696d672f622f523239765a32786c2f4156765873456934624861734b494b6e63784867704b6b65764b67564652507661754c366f71357338352d356773552d5f47316d78514d4a536a7344565847494e51587779722d68507235542d6e5636592d334f65304575744956415a547569724a436e6a6630547364536d6f714134746966304950796359325a4739755266615457513254704e6e566b4d51796b576a614d736e3134507143652d434f346344327657574f52573844516d66667656484a483368693636583436656a6a69695179772f73313630302f6f7375776d655f7374645f6d6f64652e706e67"
-            alt="std"></div>
-        <div class="title">Standard</div>
-      </div>
-      <div class="body">
-        <div class="fmt-row gif">
-          <div class="fmt-label"><span class="dot"></span>GIF / MP4 支持</div>
-          <div class="chips">
-            <span class="chip accent">EZ</span><span class="chip accent">HR</span>
-            <span class="chip accent">HD</span><span class="chip accent">FL</span>
-            <span class="chip accent">DA</span><span class="chip accent">TC</span>
-            <span class="chip accent">DT</span><span class="chip accent">HT</span>
-            <span class="chip accent">NC</span><span class="chip accent">DC</span>
-          </div>
-        </div>
-        <div class="fmt-row png">
-          <div class="fmt-label"><span class="dot"></span>PNG 支持</div>
-          <div class="chips">
-            <span class="chip blue">EZ</span><span class="chip blue">HR</span>
-            <span class="chip blue">HD</span><span class="chip blue">FL</span>
-            <span class="chip blue">DA</span><span class="chip blue">TC</span>
-          </div>
-        </div>
-        <div class="mode-foot">可转谱为 Taiko / Catch / Mania 预览（<code
-            style="background:#0a0d1c;padding:2px 5px;border-radius:4px;color:var(--blue2)">--convert</code>）。</div>
-      </div>
+  <!-- 4. 引用图片与文件 -->
+  <h2 class="section"><span class="num">4</span> 引用图片与文件 <span class="bar"></span></h2>
+  <div class="params">
+    <div class="param">
+      <div class="name">Yumu 成绩图</div>
+      <div class="desc">引用一张完整成绩图，发送 <code>/v</code>、<code>/vg</code> 或 <code>/vv</code> 等命令，自动识别 bid。只提取 bid，不继承图中 Mod；不支持聊天截图或裁剪图。</div>
     </div>
-
-    <!-- Taiko -->
-    <div class="mode-card taiko">
-      <div class="head">
-        <div class="icon"><img
-            src="https://i.ppy.sh/ab13cb24aaeea193ef6e69bd2e8ef2de51198aa6/68747470733a2f2f626c6f676765722e676f6f676c6575736572636f6e74656e742e636f6d2f696d672f622f523239765a32786c2f415676587345682d50324e2d537233795568343533564e4f44494e56752d69685666344277566e794274684a61546c53696c7261524a46523148316e623330465743325269686f304b4e527058727252494a35526b4b6c626a4c2d6255524a722d5846714d59436b73684a6653427133396a45356352715a58726658723945714d6475504154355f527834686e714c5934782d386d6549365544414e477464673559396b465f37646f62536f61706877696431427a35707963343873614549526e73672f73313630302f6f7375776d655f7461696b6f5f6d6f64652e706e67"
-            alt="taiko"></div>
-        <div class="title">Taiko</div>
-      </div>
-      <div class="body">
-        <div class="fmt-row gif">
-          <div class="fmt-label"><span class="dot"></span>GIF / MP4 支持</div>
-          <div class="chips">
-            <span class="chip accent">EZ</span><span class="chip accent">HR</span>
-            <span class="chip accent">HD</span><span class="chip accent">FL</span>
-            <span class="chip accent">SW</span><span class="chip accent">CS</span>
-            <span class="chip accent">DT</span><span class="chip accent">HT</span>
-            <span class="chip accent">NC</span><span class="chip accent">DC</span>
-          </div>
-        </div>
-        <div class="fmt-row png">
-          <div class="fmt-label"><span class="dot"></span>PNG 支持</div>
-          <div class="chips">
-            <span class="chip blue">EZ</span><span class="chip blue">HR</span><span class="chip blue">SW</span>
-          </div>
-        </div>
-        <div class="mode-foot">默认 PNG 全谱面长图。</div>
-      </div>
+    <div class="param">
+      <div class="name">.osu / .osz</div>
+      <div class="desc">引用一个谱面文件后直接发送命令。单独的 .osu 用于非视频预览；.osz 只有一个顶层 .osu 时可自动选择。文件内容与输出限制均由核心处理。</div>
     </div>
-
-    <!-- Catch -->
-    <div class="mode-card catch">
-      <div class="head">
-        <div class="icon"><img
-            src="https://i.ppy.sh/a75ee3f8082d293e441afd3ddd480ce852c0d754/68747470733a2f2f626c6f676765722e676f6f676c6575736572636f6e74656e742e636f6d2f696d672f622f523239765a32786c2f415676587345684c3565465a774a6e716a3249584c53496351675f4574414555794f6649707a46324e4373645652574c592d35485f61714159677a356243434d44335f31437930556c6137773879354e69305958796b547a45527a53312d7a636b5452324f4d75524c6b47556f7869514d70434938767a51624c324c44672d7044694c59717a64384362386e6a557758756c6376755f452d684b414a4b736d4f5a6c364272474d784f38434a757852483250416b623055434c6850774c346362755f382f73313630302f6f7375776d655f6374625f6d6f64652e706e67"
-            alt="ctb"></div>
-        <div class="title">Catch</div>
-      </div>
-      <div class="body">
-        <div class="fmt-row gif">
-          <div class="fmt-label"><span class="dot"></span>GIF / MP4 支持</div>
-          <div class="chips">
-            <span class="chip accent">EZ</span><span class="chip accent">HR</span>
-            <span class="chip accent">HD</span><span class="chip accent">FL</span>
-            <span class="chip accent">DT</span><span class="chip accent">HT</span>
-            <span class="chip accent">NC</span><span class="chip accent">DC</span>
-          </div>
-        </div>
-        <div class="fmt-row png">
-          <div class="fmt-label"><span class="dot"></span>PNG 支持</div>
-          <div class="chips">
-            <span class="chip blue">EZ</span><span class="chip blue">HR</span>
-          </div>
-        </div>
-        <div class="mode-foot">默认 PNG 全谱面长图。</div>
-      </div>
-    </div>
-
-    <!-- Mania -->
-    <div class="mode-card mania">
-      <div class="head">
-        <div class="icon"><img
-            src="https://i.ppy.sh/76920907d6135f6e9fe9160a9dc147505b279c8d/68747470733a2f2f626c6f676765722e676f6f676c6575736572636f6e74656e742e636f6d2f696d672f622f523239765a32786c2f4156765873456939446272666b796b73733445622d6b775f31503359774d735a4530423169724579306731685557704f66586346774a464b4579794e47584d366f58685157443935554f547a316b347933634559723531476933354a775656627975524f41474c79537639337533686737504865526e6879506f514e6a5f575a4e2d72314646424f686f55546434727342647039694c6f76774e627773765a5678786d593763376a594d583554674c67624e38616b395377644e6d55495159646752552f73313630302f6f7375776d655f6d616e69615f6d6f64652e706e67"
-            alt="mania"></div>
-        <div class="title">Mania</div>
-      </div>
-      <div class="body">
-        <div class="fmt-row gif">
-          <div class="fmt-label"><span class="dot"></span>GIF / MP4 支持</div>
-          <div class="chips">
-            <span class="chip accent">HD</span><span class="chip accent">FL</span>
-            <span class="chip accent">CS</span><span class="chip accent">DT</span><span class="chip accent">HT</span>
-            <span class="chip accent">NC</span><span class="chip accent">DC</span>
-            <span class="chip accent">1K–10K</span><span class="chip accent">DS</span><span
-              class="chip accent">IN</span><span class="chip accent">HO</span>
-          </div>
-        </div>
-        <div class="fmt-row png">
-          <div class="fmt-label"><span class="dot"></span>PNG 支持</div>
-          <div class="chips">
-            <span class="chip blue">1K–10K</span><span class="chip blue">DS</span><span class="chip blue">IN</span><span
-              class="chip blue">HO</span>
-          </div>
-        </div>
-        <div class="mode-foot"><code
-            style="background:#0a0d1c;padding:2px 5px;border-radius:4px;color:var(--blue2)">1K–10K</code> 仅在 <code
-            style="background:#0a0d1c;padding:2px 5px;border-radius:4px;color:var(--blue2)">--convert=mania</code>
-          时生效。默认 PNG 全谱面长图。</div>
-      </div>
+    <div class="param">
+      <div class="name">.osr 回放文件</div>
+      <div class="desc">引用一个 .osr 后发送 <code>/vp</code>、<code>/vg</code>、<code>/vv</code> 等命令，自动进入回放预览；缺少的谱面及媒体资源由核心获取。</div>
     </div>
   </div>
+  <div class="usage-note" style="margin-top:12px">引用输入仍可带原有参数，例如 /vg +dt t=10+30、/vp:3 +4k。只处理当前引用的一个文件，不跨消息组合附件。</div>
 
-  <div class="rules" style="margin-top:18px">
-    <div class="rule">
-      <div class="pair">DT / HT / NC / DC</div>
-      <div class="txt">四者<b>互斥</b>，倍速可带数值如 <code>+dt1.25</code>。<code>DT</code>/<code>HT</code> 保调变速（只变速不变调）；<code>NC</code>/<code>DC</code> 音乐音高固定为
-        <b>1.5x / 0.75x</b>，<code>NC</code> 叠加节拍鼓点。</div>
+  <!-- 5. 回放预览 -->
+  <h2 class="section"><span class="num">5</span> 回放预览 <span class="bar"></span></h2>
+  <div class="params">
+    <div class="param">
+      <div class="name">score=&lt;成绩ID&gt;</div>
+      <div class="desc">指定统一成绩 ID，也可直接粘贴 <code>https://osu.ppy.sh/scores/6086051920</code>。不识别旧式带模式段的成绩链接。</div>
     </div>
-    <div class="rule">
-      <div class="pair">EZ <span class="vs">/</span> HR <span class="vs">·</span> TC <span class="vs">/</span> HD <span class="vs">·</span> IN <span class="vs">/</span> HO</div>
-      <div class="txt">分别<b>互斥</b>；<code>DA</code> 仅 Standard 可用，且不能与 <code>EZ</code> 或 <code>HR</code> 同用。</div>
+    <div class="param">
+      <div class="name">user="玩家名"</div>
+      <div class="desc">未指定 bid 时查询最近一次成绩；指定 bid 时查询该谱面最高分。用户名有空格时加引号，保留大小写，纯数字也按用户名处理。</div>
     </div>
-    <div class="rule">
-      <div class="pair">HD <span class="vs">+</span> FL</div>
-      <div class="txt">Mania 的 <code>HD</code> 与 <code>FL</code> <b>互斥</b>，其余三模式可叠加；Catch 的 <code>HD</code> 在 Kiai 区段持续保留淡淡轮廓。</div>
+    <div class="param">
+      <div class="name">--recent / --best</div>
+      <div class="desc">选择玩家最近成绩 / 谱面最高分；最高分查询需要 bid。引用成绩图发送 <code>/vv user=玩家名</code>，会识别图中 bid；加 <code>--recent</code> 则查该谱面最近一次。</div>
+    </div>
+    <div class="param">
+      <div class="name">--include-fails</div>
+      <div class="desc">最近成绩查询包含失败记录。回放来源、参数组合、资源匹配和错误均交给核心处理。</div>
     </div>
   </div>
+  <div class="examples" style="margin-top:18px">
+    <div class="example"><span class="tag">指定成绩</span>
+      <div class="cmd"><span class="k">/vg</span> <span class="v">score=6086051920</span><span class="sep">·</span><span class="k">/vv</span> <span class="v">score=6086051920 t=30+60</span></div>
+    </div>
+    <div class="example"><span class="tag">玩家最近</span>
+      <div class="cmd"><span class="k">/v:3</span> <span class="v">user=玩家名</span><span class="sep">·</span><span class="k">/vg</span> <span class="v">user="Player Name"</span></div>
+    </div>
+    <div class="example"><span class="tag">谱面最高</span>
+      <div class="cmd"><span class="k">/vv</span> <span class="v">4903207 user=玩家名</span></div>
+    </div>
+    <div class="example"><span class="tag">包含失败</span>
+      <div class="cmd"><span class="k">/vv:3</span> <span class="v">4903207 user=玩家名 --recent --include-fails</span></div>
+    </div>
+  </div>
+  <div class="usage-note" style="margin-top:12px">所有回放来源均可使用 /v、/vp、/vg、/vgc、/vgcl、/vv 和 /预览。/vv 默认仍为 preview 起点的 30 秒片段。在线获取需要在 core_env 配置 osu! API 凭据；可用 /v update 更新核心，高级参数用 /v-custom 原样传入。</div>
 
   <div class="footer">
     osu! Beatmap Preview · MIT License &nbsp;·&nbsp; <span class="star">⭐</span> 觉得有用欢迎 Star

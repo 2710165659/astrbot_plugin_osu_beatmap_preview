@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import shlex
 from dataclasses import dataclass
+from pathlib import Path
 
 CUSTOM_REQUEST_RE = re.compile(
     r"^\s*/v-custom(?:\s(?P<tail>[\s\S]*))?\Z", re.IGNORECASE,
@@ -18,6 +19,9 @@ CONVERT_ALIASES = {
     "2": "ctb", "c": "ctb", "ctb": "ctb", "catch": "ctb",
     "3": "mania", "m": "mania", "mania": "mania",
 }
+SCORE_URL_RE = re.compile(
+    r"https?://osu\.ppy\.sh/scores/([0-9]+)/?(?:[?#].*)?", re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,20 @@ class PreviewRequest:
     config_profile: str = "default"
     gif_duration_ms: int | float | None = None
     cli_args: tuple[str, ...] | None = None
+    score_id: str | None = None
+    user: str | None = None
+    score_select: str | None = None
+    replay_mode: str | None = None
+    include_fails: bool = False
+
+    @property
+    def is_replay(self) -> bool:
+        return (
+            self.score_id is not None or self.user is not None
+            or self.score_select is not None or self.replay_mode is not None
+            or self.include_fails
+            or (self.input_file is not None and Path(self.input_file).suffix.lower() == ".osr")
+        )
 
 
 def parse_custom_request(raw_tail: str) -> PreviewRequest:
@@ -76,6 +94,31 @@ def parse_request(
             convert = parts[0] if parts else ""
             tail = parts[1] if len(parts) > 1 else ""
 
+    # Extract named values before normalizing chat syntax. Usernames may contain
+    # spaces, '+', flags or mixed case; quoted contents must remain literal.
+    replay_options = {}
+    remaining = []
+    for token in shlex.split(tail, comments=False, posix=True):
+        key, separator, value = token.partition("=")
+        normalized = token.lower()
+        if separator and key.lower() in {"score", "user", "mode"}:
+            field = {"score": "score_id", "user": "user", "mode": "replay_mode"}[key.lower()]
+            if field == "score_id" and (link := SCORE_URL_RE.fullmatch(value)):
+                value = link[1]
+            elif field == "replay_mode":
+                value = value.lower()
+            replay_options[field] = value
+        elif link := SCORE_URL_RE.fullmatch(token):
+            replay_options["score_id"] = link[1]
+        elif normalized in {"--recent", "--best"}:
+            replay_options["score_select"] = normalized[2:]
+        elif normalized == "--include-fails":
+            replay_options["include_fails"] = True
+        else:
+            remaining.append(token)
+    tail = " ".join(remaining)
+    allow_missing_bid = allow_missing_bid or bool(replay_options)
+
     bid_match = re.match(r"[^+\s]+", tail)
     if allow_missing_bid and (not bid_match or not bid_match[0].isdigit()):
         bid = None
@@ -102,7 +145,7 @@ def parse_request(
     duration = None
     gif_duration = None
     is_range = fmt == "mp4" or profile in {"vgc", "vgcl"} or (
-        convert is not None and fmt in {None, "png"}
+        (convert is not None or "replay_mode" in replay_options) and fmt in {None, "png"}
     )
     if is_range and len(times) == 2:
         # Arithmetic converts chat end-times to CLI durations, without checking
@@ -129,4 +172,5 @@ def parse_request(
         no_cache=flags["--no-cache"], bg=flags["--bg"],
         full_video=flags["--full"], config_profile=profile,
         gif_duration_ms=gif_duration,
+        **replay_options,
     )

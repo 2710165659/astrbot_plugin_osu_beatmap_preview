@@ -95,7 +95,7 @@ class BeatmapPreviewPlugin(Star):
 
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def preview_beatmap(self, event: AstrMessageEvent):
-        """统一处理 /v、/vp、/vg、/vgc、/vgcl、/vv、/v-custom 指令"""
+        """统一处理 /v 系列谱面与回放预览，以及 /v-custom 指令。"""
 
         raw_text = event.message_obj.message_str
         custom_matched = CUSTOM_REQUEST_RE.match(raw_text)
@@ -140,14 +140,20 @@ class BeatmapPreviewPlugin(Star):
             yield self._reply_text(event, str(exc) + ("\n核心正在下载" if core_missing else ""))
             return
 
-        if request.bid is None and request.cli_args is None:
+        if request.cli_args is None and (request.bid is None or request.is_replay):
             try:
                 input_file = await asyncio.wait_for(
                     self._file_from_reply(event), timeout=60,
                 )
                 if input_file is not None:
                     request = replace(request, input_file=input_file)
-                else:
+                elif request.bid is None and request.score_id is None and (
+                    request.user is None or any(
+                        isinstance(part, Comp.Image)
+                        for reply in event.message_obj.message if isinstance(reply, Comp.Reply)
+                        for part in (reply.chain or [])
+                    )
+                ):
                     bid = await self._bid_from_reply(event)
                     if bid is not None:
                         request = replace(request, bid=bid)
@@ -162,7 +168,10 @@ class BeatmapPreviewPlugin(Star):
                 yield self._reply_text(event, "引用内容获取失败：" + str(exc))
                 return
 
-        if request.bid is None and request.input_file is None and request.cli_args is None:
+        if (
+            request.bid is None and request.input_file is None
+            and not request.is_replay and request.cli_args is None
+        ):
             yield event.chain_result([
                 Comp.Reply(id=event.message_obj.message_id),
                 Comp.Image.fromFileSystem(str(HELP_IMG)),
@@ -175,7 +184,10 @@ class BeatmapPreviewPlugin(Star):
             return
 
         is_video = request.fmt == "mp4"
-        request_label = "v-custom" if request.cli_args is not None else request.input_file or request.bid
+        request_label = (
+            "v-custom" if request.cli_args is not None
+            else request.input_file or request.score_id or request.user or request.bid
+        )
         queue_position = None
         if is_video:
             async with self._video_queue_lock:
@@ -221,6 +233,11 @@ class BeatmapPreviewPlugin(Star):
                             self.preview_service.generate_from_bid,
                             request.bid,
                             input_file=request.input_file,
+                            score_id=request.score_id,
+                            user=request.user,
+                            score_select=request.score_select,
+                            replay_mode=request.replay_mode,
+                            include_fails=request.include_fails,
                             fmt=request.fmt,
                             convert=request.convert,
                             mods=request.mods,
@@ -294,7 +311,7 @@ class BeatmapPreviewPlugin(Star):
         if not files:
             return None
         if len(files) != 1:
-            raise ValueError("请只引用一个谱面文件")
+            raise ValueError("请只引用一个谱面或回放文件")
         path = await files[0].get_file()
         if not path:
             raise ValueError("无法获取引用的文件，请重新上传后引用")

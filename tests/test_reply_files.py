@@ -175,6 +175,80 @@ class ReplyFileTests(unittest.IsolatedAsyncioTestCase):
         self.event.bot.call_action.assert_awaited_once()
         self.assertEqual(self.plugin.preview_service.generate_from_bid.call_args.args[0], "5170433")
 
+    async def test_single_osr_file_works_with_all_commands_and_video_defaults(self):
+        path = self.path.with_suffix(".OSR")
+        path.write_bytes(b"upstream reads the replay")
+        self.event.message_obj.message = [self.main.Comp.Reply(id="osr", chain=[
+            self.main.Comp.File(name=path.name, file=str(path)),
+        ])]
+        for command in COMMAND_TO_FMT:
+            with self.subTest(command=command):
+                await self.render(f"/{command}")
+                args = self.plugin.preview_service.generate_from_bid.call_args
+                self.assertIsNone(args.args[0])
+                self.assertEqual(args.kwargs["input_file"], str(path))
+                self.assertEqual(args.kwargs["fmt"], COMMAND_TO_FMT[command])
+                if command == "vv":
+                    self.assertEqual(args.kwargs["time_points"], ("preview",))
+                    self.assertEqual(args.kwargs["duration_time"], 30.0)
+
+    async def test_online_sources_work_for_all_commands_without_reply(self):
+        self.event.message_obj.message = []
+        for command in COMMAND_TO_FMT:
+            for source, field, value in (
+                ("score=6086051920", "score_id", "6086051920"),
+                ('user="Player Name"', "user", "Player Name"),
+            ):
+                with self.subTest(command=command, source=source):
+                    await self.render(f"/{command}:3 {source}")
+                    args = self.plugin.preview_service.generate_from_bid.call_args
+                    self.assertIsNone(args.args[0])
+                    self.assertEqual(args.kwargs[field], value)
+                    self.assertEqual(args.kwargs["convert"], "mania")
+                    self.assertEqual(args.kwargs["fmt"], COMMAND_TO_FMT[command])
+                    if command == "vv":
+                        self.assertEqual(args.kwargs["time_points"], ("preview",))
+                        self.assertEqual(args.kwargs["duration_time"], 30.0)
+
+    async def test_player_query_can_take_bid_from_image_but_score_query_skips_ocr(self):
+        self.plugin.image_recognition_enabled = True
+        self.plugin.ocr_timeout_seconds = 1
+        self.plugin._ocr_task = None
+        self.plugin.image_recognizer = Mock()
+        self.plugin.image_recognizer.recognize.return_value = "5170433"
+        self.event.message_obj.message = [self.main.Comp.Reply(id="image", chain=[
+            self.main.Comp.Image.fromFileSystem(str(self.path)),
+        ])]
+        with patch.object(self.main.Comp.Image, "convert_to_file_path", AsyncMock(return_value=str(self.path))):
+            await self.render('/vv:3 user="Player Name" --recent --include-fails')
+        args = self.plugin.preview_service.generate_from_bid.call_args
+        self.assertEqual(args.args[0], "5170433")
+        self.assertEqual(args.kwargs["user"], "Player Name")
+        self.assertEqual(args.kwargs["score_select"], "recent")
+        self.assertTrue(args.kwargs["include_fails"])
+        self.plugin.image_recognizer.recognize.reset_mock()
+        await self.render("/vg score=6086051920")
+        self.plugin.image_recognizer.recognize.assert_not_called()
+        args = self.plugin.preview_service.generate_from_bid.call_args
+        self.assertIsNone(args.args[0])
+        self.assertEqual(args.kwargs["score_id"], "6086051920")
+        await self.render('/vv 4903207 user="Player Name"')
+        self.plugin.image_recognizer.recognize.assert_not_called()
+        self.assertEqual(self.plugin.preview_service.generate_from_bid.call_args.args[0], "4903207")
+
+    async def test_replay_source_conflicts_and_mods_reach_the_renderer(self):
+        path = self.path.with_suffix(".osr")
+        path.write_bytes(b"replay")
+        self.event.message_obj.message = [self.main.Comp.Reply(id="osr", chain=[
+            self.main.Comp.File(name=path.name, file=str(path)),
+        ])]
+        await self.render('/vg:2 score=6086051920 user="Player Name" +dt')
+        args = self.plugin.preview_service.generate_from_bid.call_args.kwargs
+        self.assertEqual(args["score_id"], "6086051920")
+        self.assertEqual(args["user"], "Player Name")
+        self.assertEqual(args["input_file"], str(path))
+        self.assertEqual(args["mods"], ("dt",))
+
 
 if __name__ == "__main__":
     unittest.main()

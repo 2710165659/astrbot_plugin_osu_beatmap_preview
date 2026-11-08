@@ -94,6 +94,11 @@ class BeatmapPreviewService:
         bid: str | None,
         *,
         input_file: str | None = None,
+        score_id: str | None = None,
+        user: str | None = None,
+        score_select: str | None = None,
+        replay_mode: str | None = None,
+        include_fails: bool = False,
         fmt: str | None = None,
         convert: str | None = None,
         mods: Sequence[str] = (),
@@ -106,13 +111,31 @@ class BeatmapPreviewService:
         gif_duration_ms: int | None = None,
     ) -> list[str]:
         args = [str(self.binary_path)]
+        suffix = Path(input_file).suffix.lower() if input_file is not None else ""
+        is_replay = (
+            score_id is not None or user is not None or suffix == ".osr"
+            or score_select is not None or replay_mode is not None or include_fails
+        )
+        if is_replay:
+            args += ["--type", "osr"]
         if input_file is not None:
-            flag = "--osz-file" if Path(input_file).suffix.lower() == ".osz" else "--osu-file"
+            flag = {".osz": "--osz-file", ".osr": "--osr-file"}.get(suffix, "--osu-file")
             args += [flag, input_file]
-        elif bid is not None:
+        if bid is not None and (input_file is None or is_replay):
             args += ["--bid", bid.strip()]
+        for flag, value in (
+            ("--score-id", score_id), ("--user", user),
+            ("--score-select", score_select), ("--mode", replay_mode),
+        ):
+            if value is not None:
+                args += [flag, value]
+        if include_fails:
+            args.append("--include-fails")
         if convert is not None:
-            args += ["--convert", convert]
+            if is_replay:
+                args += ["--mode", "fruits" if convert == "ctb" else convert]
+            else:
+                args += ["--convert", convert]
         if fmt:
             args += ["--fmt", fmt]
         for mod in mods:
