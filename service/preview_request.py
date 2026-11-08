@@ -23,6 +23,7 @@ CONVERT_ALIASES = {
 @dataclass(frozen=True)
 class PreviewRequest:
     bid: str | None = None
+    input_file: str | None = None
     fmt: str | None = None
     convert: str | None = None
     mods: tuple[str, ...] = ()

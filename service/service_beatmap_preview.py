@@ -35,7 +35,7 @@ class BeatmapPreviewService:
         return self.core.path
 
     def generate_from_bid(
-        self, bid: str, *, timeout: int = PYTHON_RENDER_TIMEOUT_SECONDS, **options: Any
+        self, bid: str | None, *, timeout: int = PYTHON_RENDER_TIMEOUT_SECONDS, **options: Any
     ) -> dict[str, Any]:
         return self._render(self.build_args(bid, **options), timeout)
 
@@ -91,8 +91,9 @@ class BeatmapPreviewService:
 
     def build_args(
         self,
-        bid: str,
+        bid: str | None,
         *,
+        input_file: str | None = None,
         fmt: str | None = None,
         convert: str | None = None,
         mods: Sequence[str] = (),
@@ -104,8 +105,12 @@ class BeatmapPreviewService:
         taiko_gap: str | float | None = None,
         gif_duration_ms: int | None = None,
     ) -> list[str]:
-        bid = bid.strip()
-        args = [str(self.binary_path), "--bid", bid]
+        args = [str(self.binary_path)]
+        if input_file is not None:
+            flag = "--osz-file" if Path(input_file).suffix.lower() == ".osz" else "--osu-file"
+            args += [flag, input_file]
+        elif bid is not None:
+            args += ["--bid", bid.strip()]
         if convert is not None:
             args += ["--convert", convert]
         if fmt:

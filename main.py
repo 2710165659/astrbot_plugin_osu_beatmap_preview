@@ -142,14 +142,27 @@ class BeatmapPreviewPlugin(Star):
 
         if request.bid is None and request.cli_args is None:
             try:
-                bid = await self._bid_from_reply(event)
+                input_file = await asyncio.wait_for(
+                    self._file_from_reply(event), timeout=60,
+                )
+                if input_file is not None:
+                    request = replace(request, input_file=input_file)
+                else:
+                    bid = await self._bid_from_reply(event)
+                    if bid is not None:
+                        request = replace(request, bid=bid)
+            except asyncio.TimeoutError:
+                yield self._reply_text(event, "引用文件获取超时，请稍后再试")
+                return
             except ManiaMapAnalyserError as exc:
                 yield self._reply_text(event, str(exc))
                 return
-            if bid is not None:
-                request = replace(request, bid=bid)
+            except Exception as exc:
+                logger.warning("Reply input extraction failed (%s)", type(exc).__name__)
+                yield self._reply_text(event, "引用内容获取失败：" + str(exc))
+                return
 
-        if request.bid is None and request.cli_args is None:
+        if request.bid is None and request.input_file is None and request.cli_args is None:
             yield event.chain_result([
                 Comp.Reply(id=event.message_obj.message_id),
                 Comp.Image.fromFileSystem(str(HELP_IMG)),
@@ -162,7 +175,7 @@ class BeatmapPreviewPlugin(Star):
             return
 
         is_video = request.fmt == "mp4"
-        request_label = "v-custom" if request.cli_args is not None else request.bid
+        request_label = "v-custom" if request.cli_args is not None else request.input_file or request.bid
         queue_position = None
         if is_video:
             async with self._video_queue_lock:
@@ -207,6 +220,7 @@ class BeatmapPreviewPlugin(Star):
                         render_task = asyncio.to_thread(
                             self.preview_service.generate_from_bid,
                             request.bid,
+                            input_file=request.input_file,
                             fmt=request.fmt,
                             convert=request.convert,
                             mods=request.mods,
@@ -271,6 +285,59 @@ class BeatmapPreviewPlugin(Star):
                 async with self._image_queue_lock:
                     self._image_queue_size -= 1
 
+    async def _file_from_reply(self, event):
+        replies = [part for part in event.message_obj.message if isinstance(part, Comp.Reply)]
+        if not replies:
+            return None
+        chain = await self._reply_chain(event, replies[0])
+        files = [part for part in chain if isinstance(part, Comp.File)]
+        if not files:
+            return None
+        if len(files) != 1:
+            raise ValueError("请只引用一个谱面文件")
+        path = await files[0].get_file()
+        if not path:
+            raise ValueError("无法获取引用的文件，请重新上传后引用")
+        return path
+
+    async def _reply_chain(self, event, reply):
+        if reply.chain:
+            return reply.chain
+        bot = getattr(event, "bot", None)
+        if bot is None or not hasattr(bot, "call_action"):
+            raise ManiaMapAnalyserError(FAILURE_TEXT)
+        data = await bot.call_action(action="get_msg", message_id=reply.id)
+        segments = data.get("message", [])
+        if not isinstance(segments, list):
+            raise ManiaMapAnalyserError(FAILURE_TEXT)
+        chain = []
+        for part in segments:
+            fields = part.get("data", {})
+            if part.get("type") == "image":
+                chain.append(Comp.Image(file=fields.get("file"), url=fields.get("url", "")))
+            elif part.get("type") == "file":
+                name = fields.get("file_name") or fields.get("name") or fields.get("file") or ""
+                url = fields.get("url") or ""
+                path = fields.get("file") or ""
+                if not url and path.startswith(("http://", "https://")):
+                    url, path = path, ""
+                if not url and fields.get("file_id"):
+                    group_id = data.get("group_id") or event.get_group_id()
+                    if group_id:
+                        result = await bot.call_action(
+                            action="get_group_file_url", group_id=int(group_id),
+                            file_id=fields["file_id"],
+                        )
+                    else:
+                        result = await bot.call_action(
+                            action="get_private_file_url", file_id=fields["file_id"],
+                        )
+                    url = result.get("url") or ""
+                    name = result.get("file_name") or result.get("name") or name
+                chain.append(Comp.File(name=name, file=path, url=url))
+        reply.chain = chain
+        return chain
+
     async def _bid_from_reply(self, event):
         replies = [part for part in event.message_obj.message if isinstance(part, Comp.Reply)]
         if not replies:
@@ -293,17 +360,7 @@ class BeatmapPreviewPlugin(Star):
             raise ManiaMapAnalyserError(FAILURE_TEXT) from exc
 
     async def _recognize_reply(self, event, reply):
-        chain = reply.chain or []
-        if not chain:
-            bot = getattr(event, "bot", None)
-            if bot is None or not hasattr(bot, "call_action"):
-                raise ManiaMapAnalyserError(FAILURE_TEXT)
-            data = await bot.call_action(action="get_msg", message_id=reply.id)
-            segments = data.get("message", [])
-            if not isinstance(segments, list):
-                raise ManiaMapAnalyserError(FAILURE_TEXT)
-            chain = [Comp.Image(file=part["data"].get("file"), url=part["data"].get("url", ""))
-                     for part in segments if part.get("type") == "image"]
+        chain = await self._reply_chain(event, reply)
         images = [part for part in chain if isinstance(part, Comp.Image)]
         if not images:
             return None
