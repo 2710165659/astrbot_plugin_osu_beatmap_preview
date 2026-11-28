@@ -75,7 +75,7 @@ class ReplayRequestTests(unittest.TestCase):
             self.assertNotIn("--score-select", self.build(request))
 
     def test_mode_shorthand_maps_to_query_mode_only_for_replays(self):
-        for alias, mode in (("1", "taiko"), ("2", "fruits"), ("3", "mania")):
+        for alias, mode in (("0", "osu"), ("1", "taiko"), ("2", "fruits"), ("3", "mania")):
             for command in COMMAND_TO_FMT:
                 with self.subTest(alias=alias, command=command):
                     args = self.build(parse_request(command, f":{alias} user=Player"))

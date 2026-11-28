@@ -15,6 +15,7 @@ COMMAND_TO_FMT = {
     "vg": "gif", "vgc": "gif", "vgcl": "gif", "vv": "mp4",
 }
 CONVERT_ALIASES = {
+    "0": "osu",
     "1": "taiko", "t": "taiko", "taiko": "taiko",
     "2": "ctb", "c": "ctb", "ctb": "ctb", "catch": "ctb",
     "3": "mania", "m": "mania", "mania": "mania",
@@ -84,7 +85,7 @@ def parse_request(
     convert = None
     if tail.startswith((":", "：")):
         spec = tail[1:].lstrip()
-        match = re.match(r"(taiko|catch|mania|ctb|[tcm123])", spec, re.I)
+        match = re.match(r"(taiko|catch|mania|ctb|[tcm0123])", spec, re.I)
         if match:
             convert = CONVERT_ALIASES[match[0].lower()]
             tail = spec[match.end():].lstrip()
